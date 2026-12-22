@@ -2,7 +2,8 @@
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const PORT = process.env.PORT || 3000;
 const GPS_URL = 'https://stops.lt/kaunas/gps_full.txt';
-const GTFS_URLS = ['https://stops.lt/kaunas/kaunas/gtfs.zip'];
+const GTFS_URLS = ['https://stops.lt/kaunas/kaunas/gtfs.zip',
+  'https://visimarsrutai.lt/gtfs/KaunoM.zip']; // atsarginis
 const cache = { gps: { buf: null, t: 0, p: null } };
 async function grab(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(90000), headers: { 'user-agent': 'kauno-transportas/2.0' } });
@@ -259,3 +260,4 @@ http.createServer(async (req, res) => {
     res.writeHead(404); res.end('Nerasta');
   } catch (e) { res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Šaltinis nepasiekiamas: ' + e.message); }
 }).listen(PORT, () => { console.log('Veikia: ' + PORT); ensure('v'); setInterval(() => { for (const k in SRC) if (SRC[k].db) { if (k === 'v') chain = chain.then(() => build(k)); else SRC[k].db = null; } /* kitus perkraus, kai prireiks */ }, 12 * 3600 * 1000); });
+
